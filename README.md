@@ -1,0 +1,31 @@
+# SMS Forwarder v2
+
+Native Android (Kotlin) rewrite of the old React Native SMS Forwarder. Forwards incoming SMS to an HTTPS webhook
+and/or to other phone numbers, **even when the app is closed or in the background**.
+
+## Why it works in the background
+- `SmsReceiver` is declared in `AndroidManifest.xml` for `SMS_RECEIVED`, so Android starts the app for each SMS.
+- The receiver only hands the message to WorkManager (expedited, network-constrained, exponential retry),
+  which survives Doze and process death. The old app polled the inbox from a JS timer.
+- Multipart SMS are joined into one message.
+
+## Setup on the phone
+1. Install the APK from the GitHub Release page and open the app once (an app that was never opened, or was Force-stopped, receives no broadcasts).
+2. Tap "Grant SMS & notification permissions".
+3. Tap "Allow background running (battery)" -> Allow. On Xiaomi/Oppo/Vivo/Samsung also enable Autostart / "No restrictions" in system settings.
+4. Enter an HTTPS webhook URL, optionally filters, and Save. Use "Send test webhook" to check.
+
+## Webhook payload (POST, JSON)
+`{"sender":"HDFCBK","body":"Your OTP is 482913","timestamp":1764500000000,"device":"Pixel 9"}`
+Optional auth: a bare token is sent as `Authorization: Bearer <token>`; `X-Api-Key: abc` sends that header.
+
+## Releasing
+Push a tag (`git tag v2.1 && git push origin v2.1`). GitHub Actions builds, signs and attaches the APK to a GitHub Release.
+Required repo secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Never commit the keystore.
+
+## Build
+`./gradlew assembleDebug` (JDK 17+). Signed release: `./gradlew assembleRelease` with the signing env vars set.
+
+## Limits
+- Debug-signed, for internal use. `RECEIVE_SMS` is a restricted permission on Google Play.
+- Webhook must be HTTPS. Do not Force-stop the app. Android only.
