@@ -66,3 +66,7 @@ A full rebuild of the app around destinations, rules and a message log:
 
 - Renamed to **SMSBridge Nex** (launcher name, in-app title, email sender name). Release files are `SMSBridgeNex-<version>.apk`. The package name is unchanged, so it installs over earlier versions and keeps your settings.
 - New logo used as the launcher icon and in the app header.
+
+## v3.6
+
+- New logo: white network on a Testsigma-purple background, used for the launcher icon and in the app header.
