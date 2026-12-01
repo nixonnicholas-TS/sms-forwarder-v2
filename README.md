@@ -70,3 +70,7 @@ A full rebuild of the app around destinations, rules and a message log:
 ## v3.6
 
 - New logo: white network on a Testsigma-purple background, used for the launcher icon and in the app header.
+
+## v3.7
+
+- The email account card shows "Password saved" (with the password field marked optional) so a hidden saved password no longer looks lost.

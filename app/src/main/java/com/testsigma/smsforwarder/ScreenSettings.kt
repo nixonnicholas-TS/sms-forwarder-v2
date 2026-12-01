@@ -50,8 +50,12 @@ class SettingsScreen : Screen() {
         val host =Ui.field(ctx, "SMTP server", Config.smtpHost(ctx), "e.g. smtp.gmail.com", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
         val port = Ui.field(ctx, "Port", Config.smtpPort(ctx), "465 (SSL) or 587 (STARTTLS)", android.text.InputType.TYPE_CLASS_NUMBER)
         val user = Ui.field(ctx, "Username", Config.smtpUser(ctx), "Usually your full email address", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
-        val pass = Ui.field(ctx, "Password / App Password", "", if (Secrets.get(ctx, "smtp_pass").isNotEmpty()) "Stored (encrypted). Type only to replace." else "Stored encrypted on this phone", password = true)
-        listOf(host, port, user, pass).forEach { i.addView(it.layout, Ui.lp(ctx, top = 8)) }
+        val hasPass = Secrets.get(ctx, "smtp_pass").isNotEmpty()
+        val pass = Ui.field(ctx, if (hasPass) "New password (optional)" else "Password / App Password", "",
+            if (hasPass) "Leave empty to keep the saved password." else "Stored encrypted on this phone", password = true)
+        listOf(host, port, user).forEach { i.addView(it.layout, Ui.lp(ctx, top = 8)) }
+        if (hasPass) i.addView(Ui.text(ctx, "\u2713 Password saved. It is kept encrypted and hidden for security.", 12f, true, R.color.ts_success), Ui.lp(ctx, top = 12))
+        i.addView(pass.layout, Ui.lp(ctx, top = 8))
         var firstPick = true
         provider.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(a: android.widget.AdapterView<*>?, v: android.view.View?, pos: Int, id: Long) {
@@ -74,7 +78,9 @@ class SettingsScreen : Screen() {
             if (host.layout.error != null || user.layout.error != null || pass.layout.error != null) return@button
             Config.saveSmtp(ctx, host.value, port.value, user.value)
             if (cleaned.isNotEmpty()) Secrets.put(ctx, "smtp_pass", cleaned)
-            snack("Email account saved for ${user.value}")
+            val savedFor = user.value
+            pass.edit.setText(""); render()
+            snack("Email account saved for $savedFor")
         }, Ui.lp(ctx, top = 12))
         box.addView(c, Ui.lp(ctx, bottom = 16))
 
