@@ -12,9 +12,9 @@
 
     <application
         android:allowBackup="false"
-        android:label="SMS Forwarder v2"
+        android:label="SMS Forwarder"
         android:usesCleartextTraffic="false"
-        android:theme="@android:style/Theme.Material.Light.DarkActionBar">
+        android:theme="@style/Theme.SmsForwarder">
 
         <activity
             android:name=".MainActivity"

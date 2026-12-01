@@ -28,13 +28,13 @@ class ForwardWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
             try {
                 val code = postWebhook(url, Config.authHeader(c), sender, body, time)
                 if (code in 200..299) {
-                    EventLog.add(c, "WEBHOOK OK ($code) for SMS from $sender")
+                    EventLog.add(c, "Sent to webhook \u2713 (HTTP $code)")
                 } else {
-                    EventLog.add(c, "WEBHOOK FAILED ($code) for SMS from $sender")
+                    EventLog.add(c, "Webhook rejected it (HTTP $code)")
                     if (code >= 500 || code == 429 || code == 408) transientFailure = true
                 }
             } catch (e: Exception) {
-                EventLog.add(c, "WEBHOOK ERROR ${e.javaClass.simpleName}: ${e.message}")
+                EventLog.add(c, "Could not reach webhook, will retry: ${e.message}")
                 transientFailure = true
             }
         }
@@ -45,9 +45,9 @@ class ForwardWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
             for (n in numbers) {
                 try {
                     sendSms(c, n, "From $sender: $body")
-                    EventLog.add(c, "SMS FORWARDED to $n")
+                    EventLog.add(c, "Texted $n \u2713")
                 } catch (e: Exception) {
-                    EventLog.add(c, "SMS FORWARD ERROR to $n: ${e.message}")
+                    EventLog.add(c, "Could not text $n: ${e.message}")
                 }
             }
         }

@@ -1,89 +1,107 @@
 package com.testsigma.smsforwarder
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
-import android.text.InputType
 import android.view.View
-import android.widget.Button
-import android.widget.CheckBox
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import kotlin.concurrent.thread
 
-class MainActivity : Activity() {
-    private lateinit var enabled: CheckBox
-    private lateinit var url: EditText
-    private lateinit var auth: EditText
-    private lateinit var numbers: EditText
-    private lateinit var senders: EditText
-    private lateinit var text: EditText
-    private lateinit var status: TextView
-    private lateinit var log: TextView
+class MainActivity : AppCompatActivity() {
+    private val green = Color.parseColor("#2E7D32")
+    private val amber = Color.parseColor("#F9A825")
+    private val grey = Color.parseColor("#9E9E9E")
+
+    private lateinit var enabled: MaterialSwitch
+    private lateinit var url: TextInputEditText
+    private lateinit var auth: TextInputEditText
+    private lateinit var numbers: TextInputEditText
+    private lateinit var senders: TextInputEditText
+    private lateinit var text: TextInputEditText
+    private lateinit var urlLayout: TextInputLayout
+
+    private var syncing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(40, 30, 40, 30) }
+        setContentView(R.layout.activity_main)
 
-        fun label(t: String) = TextView(this).apply { this.text = t; setPadding(0, 24, 0, 0) }
-        fun field(hint: String, type: Int = InputType.TYPE_CLASS_TEXT) =
-            EditText(this).apply { this.hint = hint; inputType = type; setSingleLine(true) }
+        val root = findViewById<View>(R.id.root)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            v.setPadding(0, bars.top, 0, bars.bottom)
+            insets
+        }
 
-        status = TextView(this).apply { textSize = 14f }
-        enabled = CheckBox(this).apply { this.text = "Forwarding enabled" }
-        url = field("https://example.com/sms-hook", InputType.TYPE_TEXT_VARIATION_URI)
-        auth = field("Optional: token, or Header-Name: value")
-        numbers = field("+911234567890, +14155550123", InputType.TYPE_CLASS_PHONE)
-        senders = field("e.g. HDFCBK, AX-ICICI  (blank = all)")
-        text = field("Optional regex, e.g. OTP|\\d{6}  (blank = all)")
+        enabled = findViewById(R.id.enabled)
+        url = findViewById(R.id.url)
+        auth = findViewById(R.id.auth)
+        numbers = findViewById(R.id.numbers)
+        senders = findViewById(R.id.senders)
+        text = findViewById(R.id.text)
+        urlLayout = findViewById(R.id.urlLayout)
 
-        val save = Button(this).apply { this.text = "Save"; setOnClickListener { save() } }
-        val perms = Button(this).apply { this.text = "1. Grant SMS & notification permissions"; setOnClickListener { askPermissions() } }
-        val battery = Button(this).apply { this.text = "2. Allow background running (battery)"; setOnClickListener { askBattery() } }
-        val test = Button(this).apply { this.text = "Send test webhook"; setOnClickListener { testWebhook() } }
-        val refresh = Button(this).apply { this.text = "Refresh log"; setOnClickListener { refreshAll() } }
-        log = TextView(this).apply { textSize = 11f; typeface = android.graphics.Typeface.MONOSPACE; setTextIsSelectable(true) }
-
-        listOf(
-            status, perms, battery, enabled,
-            label("Webhook URL (HTTPS, receives JSON POST)"), url,
-            label("Webhook auth (optional)"), auth,
-            label("Forward SMS to numbers (optional, comma separated)"), numbers,
-            label("Only forward from senders containing"), senders,
-            label("Only forward if message matches"), text,
-            save, test, label("Event log"), refresh, log,
-        ).forEach { root.addView(it) }
-        setContentView(ScrollView(this).apply { addView(root) })
-
-        enabled.isChecked = Config.enabled(this)
         url.setText(Config.webhookUrl(this))
         auth.setText(Config.authHeader(this))
         numbers.setText(Config.forwardNumbers(this))
         senders.setText(Config.senderFilter(this))
         text.setText(Config.textFilter(this))
+        enabled.isChecked = Config.enabled(this)
+
+        // The on/off switch applies instantly; everything else applies on "Save settings".
+        enabled.setOnCheckedChangeListener { _, on ->
+            if (syncing) return@setOnCheckedChangeListener
+            Config.save(this, on, Config.webhookUrl(this), Config.authHeader(this),
+                Config.forwardNumbers(this), Config.senderFilter(this), Config.textFilter(this))
+            refresh()
+        }
+
+        findViewById<MaterialButton>(R.id.save).setOnClickListener { save(showMessage = true) }
+        findViewById<MaterialButton>(R.id.test).setOnClickListener { testWebhook() }
+        findViewById<MaterialButton>(R.id.refresh).setOnClickListener { refresh() }
+        findViewById<MaterialButton>(R.id.clear).setOnClickListener { EventLog.clear(this); refresh() }
     }
 
-    override fun onResume() { super.onResume(); refreshAll() }
+    override fun onResume() {
+        super.onResume()
+        refresh()
+    }
 
-    private fun save() {
+    private fun snack(msg: String) = Snackbar.make(findViewById(R.id.root), msg, Snackbar.LENGTH_LONG).show()
+
+    private fun save(showMessage: Boolean): Boolean {
         val u = url.text.toString().trim()
         if (u.isNotEmpty() && !u.startsWith("https://")) {
-            Toast.makeText(this, "Webhook URL must start with https://", Toast.LENGTH_LONG).show(); return
+            urlLayout.error = "The address must start with https://"
+            return false
         }
+        urlLayout.error = null
         Config.save(this, enabled.isChecked, u, auth.text.toString(), numbers.text.toString(),
             senders.text.toString(), text.text.toString())
-        Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show()
-        refreshAll()
+        if (showMessage) snack("Settings saved")
+        refresh()
+        return true
     }
+
+    private fun smsGranted() =
+        checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
+
+    private fun batteryOk() = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
 
     private fun askPermissions() {
         val p = mutableListOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS)
@@ -92,37 +110,77 @@ class MainActivity : Activity() {
     }
 
     private fun askBattery() {
-        val pm = getSystemService(PowerManager::class.java)
-        if (pm.isIgnoringBatteryOptimizations(packageName)) {
-            Toast.makeText(this, "Already unrestricted", Toast.LENGTH_SHORT).show(); return
-        }
         startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
     }
 
     private fun testWebhook() {
-        save()
+        if (!save(showMessage = false)) return
         val u = Config.webhookUrl(this)
-        if (u.isEmpty()) { Toast.makeText(this, "Set a webhook URL first", Toast.LENGTH_SHORT).show(); return }
+        if (u.isEmpty()) { urlLayout.error = "Enter your webhook address first"; return }
+        snack("Sending test…")
         thread {
             val msg = try {
-                val code = ForwardWorker.postWebhook(u, Config.authHeader(this), "TEST", "Test message from SMS Forwarder v2", System.currentTimeMillis())
-                "TEST webhook -> HTTP $code"
-            } catch (e: Exception) { "TEST webhook error: ${e.message}" }
+                val code = ForwardWorker.postWebhook(u, Config.authHeader(this), "TEST",
+                    "Test message from SMS Forwarder", System.currentTimeMillis())
+                if (code in 200..299) "Test sent ✓ (HTTP $code)" else "Webhook answered with HTTP $code"
+            } catch (e: Exception) { "Could not reach the webhook: ${e.message}" }
             EventLog.add(this, msg)
-            runOnUiThread { Toast.makeText(this, msg, Toast.LENGTH_LONG).show(); refreshAll() }
+            runOnUiThread { snack(msg); refresh() }
         }
     }
 
-    private fun refreshAll() {
-        fun ok(b: Boolean) = if (b) "OK" else "MISSING"
-        val smsOk = checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
-        val sendOk = checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
-        val batt = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
-        status.text = "Receive SMS: ${ok(smsOk)}   Send SMS: ${ok(sendOk)}   Unrestricted battery: ${ok(batt)}"
-        log.text = EventLog.read(this)
+    private fun setStep(id: Int, n: Int, done: Boolean, title: String, desc: String, action: String?, onClick: () -> Unit) {
+        val row = findViewById<View>(id)
+        val badge = row.findViewById<TextView>(R.id.badge)
+        badge.text = if (done) "✓" else n.toString()
+        badge.setTextColor(if (done) Color.WHITE else grey)
+        badge.setBackgroundResource(if (done) R.drawable.badge_done else R.drawable.badge_todo)
+        row.findViewById<TextView>(R.id.title).text = title
+        row.findViewById<TextView>(R.id.desc).text = desc
+        val btn = row.findViewById<MaterialButton>(R.id.action)
+        if (done || action == null) btn.visibility = View.GONE
+        else { btn.visibility = View.VISIBLE; btn.text = action; btn.setOnClickListener { onClick() } }
+    }
+
+    private fun refresh() {
+        val sms = smsGranted()
+        val batt = batteryOk()
+        val dest = Config.webhookUrl(this).isNotEmpty() || Config.forwardNumbers(this).isNotEmpty()
+        val on = Config.enabled(this)
+
+        setStep(R.id.step1, 1, sms, "Allow SMS access",
+            if (sms) "Granted" else "Needed to receive and forward messages", "Allow") { askPermissions() }
+        setStep(R.id.step2, 2, batt, "Allow background running",
+            if (batt) "Granted" else "Keeps forwarding reliable when the screen is off", "Allow") { askBattery() }
+        setStep(R.id.step3, 3, dest, "Choose where to send",
+            if (dest) "Destination saved" else "Enter a webhook address or a phone number below", null) {}
+
+        syncing = true; enabled.isChecked = on; syncing = false
+
+        val ready = sms && dest
+        val dot = findViewById<View>(R.id.statusDot).background.mutate() as GradientDrawable
+        val title = findViewById<TextView>(R.id.statusTitle)
+        val sub = findViewById<TextView>(R.id.statusText)
+        when {
+            !on -> { dot.setColor(grey); title.text = "Paused"; sub.text = "Forwarding is switched off" }
+            !ready -> {
+                dot.setColor(amber); title.text = "Setup needed"
+                sub.text = listOfNotNull(if (!sms) "allow SMS access" else null,
+                    if (!dest) "choose where to send" else null).joinToString(" and ").replaceFirstChar { it.uppercase() }
+            }
+            !batt -> { dot.setColor(amber); title.text = "Almost ready"
+                sub.text = "Allow background running so it keeps working when the screen is off" }
+            else -> { dot.setColor(green); title.text = "Active"; sub.text = "Forwarding every matching SMS, even when the app is closed" }
+        }
+
+        val log = EventLog.read(this)
+        findViewById<TextView>(R.id.log).text =
+            if (log.isBlank() || log.startsWith("(no events")) "Nothing yet. Messages you receive will appear here."
+            else log.lines().take(20).joinToString("\n")
     }
 
     override fun onRequestPermissionsResult(code: Int, p: Array<out String>, r: IntArray) {
-        super.onRequestPermissionsResult(code, p, r); refreshAll()
+        super.onRequestPermissionsResult(code, p, r)
+        refresh()
     }
 }

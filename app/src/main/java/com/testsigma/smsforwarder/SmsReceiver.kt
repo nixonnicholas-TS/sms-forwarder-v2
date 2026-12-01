@@ -32,9 +32,9 @@ class SmsReceiver : BroadcastReceiver() {
         val body = parts.joinToString("") { it.messageBody ?: "" }
         val time = parts[0].timestampMillis
 
-        EventLog.add(context, "RECEIVED from $sender: ${body.take(60)}")
+        EventLog.add(context, "Received from $sender: ${body.take(60)}")
         if (!Config.matches(context, sender, body)) {
-            EventLog.add(context, "SKIPPED (filter did not match)")
+            EventLog.add(context, "Skipped (does not match your filters)")
             return
         }
 

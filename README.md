@@ -3,6 +3,9 @@
 Native Android (Kotlin) rewrite of the old React Native SMS Forwarder. Forwards incoming SMS to an HTTPS webhook
 and/or to other phone numbers, **even when the app is closed or in the background**.
 
+## What's new in 2.1
+Redesigned screen: status banner, 3-step setup checklist with one-tap fixes, plain-language labels, inline validation and a readable activity log.
+
 ## Why it works in the background
 - `SmsReceiver` is declared in `AndroidManifest.xml` for `SMS_RECEIVED`, so Android starts the app for each SMS.
 - The receiver only hands the message to WorkManager (expedited, network-constrained, exponential retry),
