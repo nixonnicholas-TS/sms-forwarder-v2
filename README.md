@@ -38,3 +38,14 @@ Fill in the **Email** card to get each SMS in an inbox. It sends through your ow
 Gmail: server `smtp.gmail.com`, port `465`, your address as username and a Google **App Password** as password.
 Port 465 uses SSL; any other port uses STARTTLS. Each message is emailed once even if the webhook has to retry.
 The SMTP password is stored on the phone only (app data, not backed up).
+
+
+## v3.0 (SmsForwarderNex)
+A full rebuild of the app around destinations, rules and a message log:
+- **Destinations:** email (SMTP), phone number, webhook (method, auth, headers, payload template). Test and on/off per destination.
+- **Rules:** All SMS, or sender / keyword / banking triggers (all selected must match), each routed to one or more destinations.
+- **Pipeline:** the manifest receiver saves the message first, the rule engine creates one delivery per destination, and one WorkManager job per delivery sends it. Retries are per destination.
+- **Logs:** Successful / Failed / Pending filters, message details, plain-language errors and a Retry button.
+- **Settings:** theme, failure notifications, permissions, SMTP account, retention, formatting, clear logs.
+- Secrets (tokens, SMTP password) are stored encrypted with Android Keystore. v2 settings migrate automatically.
+- Release files are named `SmsForwarderNex-<version>.apk`.

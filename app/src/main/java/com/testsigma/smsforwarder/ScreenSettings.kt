@@ -1,0 +1,95 @@
+package com.testsigma.smsforwarder
+
+import android.widget.LinearLayout
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+
+class SettingsScreen : Screen() {
+    override val observe = false
+    override fun build(box: LinearLayout) {
+        header("Settings", "Customize appearance, permissions, formatting, and privacy.")
+
+        box.addView(Ui.section(ctx, "General"), Ui.lp(ctx, bottom = 6))
+        var (c, i) = Ui.card(ctx)
+        i.addView(Ui.text(ctx, "Theme", 14f, true), Ui.lp(ctx, bottom = 8))
+        val g = MaterialButtonToggleGroup(ctx).apply { isSingleSelection = true; isSelectionRequired = true }
+        val modes = listOf("light", "dark", "system")
+        val ids = modes.map { m -> Ui.small(ctx, m.replaceFirstChar { it.uppercase() }) {}.also { b -> b.id = android.view.View.generateViewId(); b.tag = m; g.addView(b, Ui.lp(ctx, 0, -2, 1f)) }.id }
+        g.check(ids[modes.indexOf(Config.theme(ctx)).coerceAtLeast(0)])
+        g.addOnButtonCheckedListener { grp, id, ok -> if (ok) { val m = grp.findViewById<android.view.View>(id).tag as String; if (m != Config.theme(ctx)) { Config.setTheme(ctx, m); NexApp.applyTheme(m) } } }
+        i.addView(g); i.addView(Ui.divider(ctx))
+        toggle(i, "Notification Preferences", "Alert when forwarding fails", Config.notifyOnFail(ctx)) { Config.setNotifyOnFail(ctx, it) }
+        box.addView(c, Ui.lp(ctx, bottom = 16))
+
+        box.addView(Ui.section(ctx, "Permissions & Background Activity"), Ui.lp(ctx, bottom = 6))
+        val p = Ui.card(ctx); c = p.first; i = p.second
+        val sms = Perms.sms(ctx); val bg = Perms.battery(ctx)
+        statusRow(i, "SMS Access Status", if (sms) "Allowed" else "Not allowed", sms, if (sms) "Manage" else "Allow") { if (sms) Perms.appSettings(ctx) else Perms.askSms(this) }
+        i.addView(Ui.divider(ctx))
+        statusRow(i, "Background Running Status", if (bg) "Enabled" else "Not enabled", bg, if (bg) "Manage" else "Enable") { Perms.askBattery(ctx) }
+        i.addView(Ui.divider(ctx))
+        i.addView(Ui.text(ctx, "Battery Optimization Guidance", 13f, true))
+        i.addView(Ui.muted(ctx, "Some phones (Xiaomi, Oppo, Vivo, Samsung) also need Autostart / \"Unrestricted\" battery for this app, or Android may stop it when the screen is off.", 12f), Ui.lp(ctx, top = 2, bottom = 8))
+        i.addView(Ui.small(ctx, "Open Android app settings") { Perms.appSettings(ctx) }, Ui.lp(ctx, -2, -2))
+        box.addView(c, Ui.lp(ctx, bottom = 16))
+
+        box.addView(Ui.section(ctx, "Email account"), Ui.lp(ctx, bottom = 6))
+        val e = Ui.card(ctx); c = e.first; i = e.second
+        i.addView(Ui.muted(ctx, "Email destinations send through your own mail account. Gmail: smtp.gmail.com, port 465, and a Google App Password.", 12f), Ui.lp(ctx, bottom = 4))
+        val host = Ui.field(ctx, "SMTP server", Config.smtpHost(ctx), "e.g. smtp.gmail.com", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
+        val port = Ui.field(ctx, "Port", Config.smtpPort(ctx), "465 (SSL) or 587 (STARTTLS)", android.text.InputType.TYPE_CLASS_NUMBER)
+        val user = Ui.field(ctx, "Username", Config.smtpUser(ctx), "Usually your full email address", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+        val pass = Ui.field(ctx, "Password / App Password", "", if (Secrets.get(ctx, "smtp_pass").isNotEmpty()) "Stored (encrypted). Type only to replace." else "Stored encrypted on this phone", password = true)
+        listOf(host, port, user, pass).forEach { i.addView(it.layout, Ui.lp(ctx, top = 8)) }
+        i.addView(Ui.button(ctx, "Save email account") {
+            Config.saveSmtp(ctx, host.value, port.value, user.value)
+            if (pass.edit.text.toString().isNotEmpty()) Secrets.put(ctx, "smtp_pass", pass.edit.text.toString())
+            snack("Email account saved")
+        }, Ui.lp(ctx, top = 12))
+        box.addView(c, Ui.lp(ctx, bottom = 16))
+
+        box.addView(Ui.section(ctx, "Message formatting & retention"), Ui.lp(ctx, bottom = 6))
+        val f = Ui.card(ctx); c = f.first; i = f.second
+        i.addView(Ui.text(ctx, "Message Retention", 14f, true)); i.addView(Ui.muted(ctx, "Keep local delivery logs", 12f), Ui.lp(ctx, bottom = 6))
+        val opts = listOf(7 to "7 days", 30 to "30 days", 90 to "90 days", 0 to "Forever")
+        val sp = android.widget.Spinner(ctx); sp.adapter = android.widget.ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, opts.map { it.second })
+        sp.setSelection(opts.indexOfFirst { it.first == Config.retentionDays(ctx) }.coerceAtLeast(1))
+        var first = true
+        sp.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(a: android.widget.AdapterView<*>?, v: android.view.View?, pos: Int, id: Long) { if (first) { first = false; return }; Config.setRetentionDays(ctx, opts[pos].first); snack("Retention set to ${opts[pos].second}") }
+            override fun onNothingSelected(a: android.widget.AdapterView<*>?) {}
+        }
+        i.addView(sp); i.addView(Ui.divider(ctx))
+        toggle(i, "Include Sender Number", "Attach original sender in forwarded text", Config.includeSender(ctx)) { Config.setIncludeSender(ctx, it) }
+        i.addView(Ui.divider(ctx))
+        toggle(i, "Include Timestamp", "Attach SMS arrival time", Config.includeTime(ctx)) { Config.setIncludeTime(ctx, it) }
+        box.addView(c, Ui.lp(ctx, bottom = 16))
+
+        box.addView(Ui.section(ctx, "Security & Privacy"), Ui.lp(ctx, bottom = 6))
+        val s = Ui.card(ctx); c = s.first; i = s.second
+        i.addView(Ui.text(ctx, "Credential Management", 14f, true)); i.addView(Ui.muted(ctx, "Tokens and passwords are stored encrypted with Android Keystore and shown masked.", 12f), Ui.lp(ctx, bottom = 4))
+        i.addView(Ui.divider(ctx))
+        i.addView(Ui.text(ctx, "Data Retention", 14f, true)); i.addView(Ui.muted(ctx, "Auto-purge after the retention window. Nothing leaves this phone except to your destinations.", 12f))
+        i.addView(Ui.button(ctx, "Clear Logs", false, danger = true) {
+            MaterialAlertDialogBuilder(ctx).setTitle("Clear all logs?").setMessage("This deletes every message record. It cannot be undone.")
+                .setNegativeButton("Cancel", null).setPositiveButton("Clear") { _, _ -> Db.get(ctx).clearMessages(); snack("Logs cleared") }.show()
+        }, Ui.lp(ctx, top = 8))
+        box.addView(c, Ui.lp(ctx, bottom = 16))
+        val ver = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (e: Exception) { "" }
+        box.addView(Ui.muted(ctx, "SMS Forwarder $ver", 11f))
+    }
+
+    private fun toggle(into: LinearLayout, title: String, sub: String, on: Boolean, change: (Boolean) -> Unit) {
+        val r = Ui.hbox(ctx); val t = Ui.vbox(ctx); t.addView(Ui.text(ctx, title, 14f, true)); t.addView(Ui.muted(ctx, sub, 12f))
+        r.addView(t, Ui.lp(ctx, 0, -2, 1f)); r.addView(Ui.switch(ctx, on, change)); into.addView(r)
+    }
+
+    private fun statusRow(into: LinearLayout, title: String, status: String, ok: Boolean, action: String, onClick: () -> Unit) {
+        val r = Ui.hbox(ctx); val t = Ui.vbox(ctx); t.addView(Ui.text(ctx, title, 14f, true))
+        t.addView(Ui.badge(ctx, status, Ui.col(ctx, if (ok) R.color.ts_success else R.color.ts_warning), Ui.col(ctx, if (ok) R.color.ts_success_container else R.color.ts_warning_container)), Ui.lp(ctx, -2, -2, top = 4))
+        r.addView(t, Ui.lp(ctx, 0, -2, 1f)); r.addView(Ui.small(ctx, action, onClick)); into.addView(r)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(code: Int, p: Array<out String>, r: IntArray) { super.onRequestPermissionsResult(code, p, r); if (view != null) render() }
+}

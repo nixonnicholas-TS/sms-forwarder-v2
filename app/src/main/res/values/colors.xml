@@ -14,4 +14,8 @@
     <color name="ts_text">#0F172A</color>
     <color name="ts_text_secondary">#475569</color>
     <color name="ts_icon_bg">#6B4EE6</color>
+    <color name="ts_on_primary">#FFFFFF</color>
+    <color name="ts_danger">#E11D48</color>
+    <color name="ts_danger_container">#FFE4EA</color>
+    <color name="ts_warning_container">#FEF3C7</color>
 </resources>
