@@ -55,3 +55,9 @@ A full rebuild of the app around destinations, rules and a message log:
 - **Email provider presets** (Settings > Email account): pick Gmail, Outlook / Office 365, Yahoo, Zoho or Other and the server and port are filled in. Each preset has short help and a link to create an app password.
 - **Clearer email setup**: the email destination form now has a "Set up email account" button that opens Settings.
 - **Choose from contacts** on the phone-number destination, using Android's built-in contact chooser (no contacts permission needed).
+
+## v3.4
+
+- Email account fields are excluded from Android/Google autofill, which could overwrite the saved username with an old saved login.
+- Unsaved text in any form is kept when you leave the app and come back.
+- Saving the email account checks the username is a full email address (for Gmail/Outlook/Yahoo/Zoho), requires a password, and removes stray spaces from app passwords.

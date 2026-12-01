@@ -64,9 +64,17 @@ class SettingsScreen : Screen() {
             override fun onNothingSelected(a: android.widget.AdapterView<*>?) {}
         }
         i.addView(Ui.button(ctx, "Save email account") {
+            val preset = SmtpPresets.all[provider.selectedItemPosition]
+            val needsAddress = preset.host.isNotEmpty()
+            host.layout.error = if (host.value.isEmpty()) "Enter the mail server" else null
+            user.layout.error = if (needsAddress && !android.util.Patterns.EMAIL_ADDRESS.matcher(user.value).matches()) "Enter your full email address, for example name@gmail.com" else if (user.value.isEmpty()) "Enter your username" else null
+            val typed = pass.edit.text.toString()
+            val cleaned = if (needsAddress) typed.filter { !it.isWhitespace() } else typed.trim()
+            pass.layout.error = if (cleaned.isEmpty() && Secrets.get(ctx, "smtp_pass").isEmpty()) "Enter your app password" else null
+            if (host.layout.error != null || user.layout.error != null || pass.layout.error != null) return@button
             Config.saveSmtp(ctx, host.value, port.value, user.value)
-            if (pass.edit.text.toString().isNotEmpty()) Secrets.put(ctx, "smtp_pass", pass.edit.text.toString())
-            snack("Email account saved")
+            if (cleaned.isNotEmpty()) Secrets.put(ctx, "smtp_pass", cleaned)
+            snack("Email account saved for ${user.value}")
         }, Ui.lp(ctx, top = 12))
         box.addView(c, Ui.lp(ctx, bottom = 16))
 

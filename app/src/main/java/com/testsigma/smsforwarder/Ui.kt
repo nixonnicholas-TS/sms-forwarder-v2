@@ -98,6 +98,7 @@ object Ui {
             inputType = if (password) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD else type
             if (multiline) { inputType = inputType or InputType.TYPE_TEXT_FLAG_MULTI_LINE; minLines = 4; gravity = Gravity.TOP } else maxLines = 1
         }
+        e.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO; l.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         l.addView(e); return Field(l, e)
     }
 

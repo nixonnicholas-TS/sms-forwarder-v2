@@ -23,7 +23,18 @@ abstract class Screen : Fragment() {
     override fun onResume() { super.onResume(); render(); if (observe) Db.listeners.add(listener) }
     override fun onPause() { super.onPause(); Db.listeners.remove(listener) }
 
-    fun render() { box.removeAllViews(); build(box) }
+    private fun edits(v: View, out: MutableList<android.widget.EditText>) {
+        if (v is android.widget.EditText) out.add(v) else if (v is ViewGroup) for (i in 0 until v.childCount) edits(v.getChildAt(i), out)
+    }
+
+    /** Rebuilds the screen but keeps whatever the user has typed, so leaving and returning never wipes a form. */
+    fun render() {
+        val before = mutableListOf<android.widget.EditText>().also { edits(box, it) }.map { it.text.toString() }
+        box.removeAllViews(); build(box)
+        if (before.isEmpty()) return
+        val after = mutableListOf<android.widget.EditText>().also { edits(box, it) }
+        if (after.size == before.size) after.forEachIndexed { i, e -> if (e.text.toString() != before[i]) e.setText(before[i]) }
+    }
     abstract fun build(box: LinearLayout)
 
     val ctx get() = requireContext()
