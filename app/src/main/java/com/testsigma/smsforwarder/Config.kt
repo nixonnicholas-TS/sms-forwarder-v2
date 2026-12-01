@@ -13,6 +13,9 @@ object Config {
     fun senderFilter(c: Context) = p(c).getString("senderFilter", "") ?: ""
     fun textFilter(c: Context) = p(c).getString("textFilter", "") ?: ""
 
+    fun count(c: Context, key: String) = p(c).getInt(key, 0)
+    fun bump(c: Context, key: String) { p(c).edit().putInt(key, count(c, key) + 1).apply() }
+
     fun save(
         c: Context, enabled: Boolean, webhookUrl: String, authHeader: String,
         forwardNumbers: String, senderFilter: String, textFilter: String,

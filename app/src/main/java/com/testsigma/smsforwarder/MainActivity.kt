@@ -23,8 +23,8 @@ import com.google.android.material.textfield.TextInputLayout
 import kotlin.concurrent.thread
 
 class MainActivity : AppCompatActivity() {
-    private val green = Color.parseColor("#2E7D32")
-    private val amber = Color.parseColor("#F9A825")
+    private val green = Color.parseColor("#16A34A")
+    private val amber = Color.parseColor("#D97706")
     private val grey = Color.parseColor("#9E9E9E")
 
     private lateinit var enabled: MaterialSwitch
@@ -172,6 +172,9 @@ class MainActivity : AppCompatActivity() {
                 sub.text = "Allow background running so it keeps working when the screen is off" }
             else -> { dot.setColor(green); title.text = "Active"; sub.text = "Forwarding every matching SMS, even when the app is closed" }
         }
+
+        findViewById<TextView>(R.id.statReceived).text = Config.count(this, "received").toString()
+        findViewById<TextView>(R.id.statForwarded).text = Config.count(this, "forwarded").toString()
 
         val log = EventLog.read(this)
         findViewById<TextView>(R.id.log).text =

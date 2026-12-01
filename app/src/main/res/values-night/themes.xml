@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.SmsForwarder" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ts_primary</item>
+        <item name="colorOnPrimary">#1E1650</item>
+        <item name="colorPrimaryContainer">@color/ts_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/ts_on_primary_container</item>
+        <item name="colorSecondaryContainer">@color/ts_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/ts_on_primary_container</item>
+        <item name="android:colorBackground">@color/ts_bg</item>
+        <item name="colorSurface">@color/ts_bg</item>
+        <item name="colorSurfaceContainerHighest">@color/ts_card</item>
+        <item name="colorOnSurface">@color/ts_text</item>
+        <item name="colorOnSurfaceVariant">@color/ts_text_secondary</item>
+        <item name="colorOutline">@color/ts_outline</item>
+        <item name="android:statusBarColor">@color/ts_bg</item>
+        <item name="android:navigationBarColor">@color/ts_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="materialCardViewStyle">@style/Widget.Ts.Card</item>
+    </style>
+    <style name="Widget.Ts.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/ts_card</item>
+        <item name="strokeColor">@color/ts_outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="cardCornerRadius">24dp</item>
+    </style>
+</resources>

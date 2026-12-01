@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ts_primary">#A99BFF</color>
+    <color name="ts_primary_dark">#C9C0FF</color>
+    <color name="ts_primary_container">#2D2A52</color>
+    <color name="ts_on_primary_container">#E4DFFF</color>
+    <color name="ts_bg">#111318</color>
+    <color name="ts_card">#1A1D24</color>
+    <color name="ts_outline">#2A2F3C</color>
+    <color name="ts_success">#34D399</color>
+    <color name="ts_success_container">#12302A</color>
+    <color name="ts_warning">#FBBF24</color>
+    <color name="ts_text">#F8FAFC</color>
+    <color name="ts_text_secondary">#94A3B8</color>
+    <color name="ts_icon_bg">#6B4EE6</color>
+</resources>

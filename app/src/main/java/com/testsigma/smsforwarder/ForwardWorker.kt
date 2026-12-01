@@ -29,6 +29,7 @@ class ForwardWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
                 val code = postWebhook(url, Config.authHeader(c), sender, body, time)
                 if (code in 200..299) {
                     EventLog.add(c, "Sent to webhook \u2713 (HTTP $code)")
+                    Config.bump(c, "forwarded")
                 } else {
                     EventLog.add(c, "Webhook rejected it (HTTP $code)")
                     if (code >= 500 || code == 429 || code == 408) transientFailure = true
@@ -46,6 +47,7 @@ class ForwardWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
                 try {
                     sendSms(c, n, "From $sender: $body")
                     EventLog.add(c, "Texted $n \u2713")
+                    if (url.isEmpty()) Config.bump(c, "forwarded")
                 } catch (e: Exception) {
                     EventLog.add(c, "Could not text $n: ${e.message}")
                 }

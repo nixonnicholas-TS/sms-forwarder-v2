@@ -7,17 +7,27 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="16dp">
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="SMS Forwarder" android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+        <!-- Header -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal" android:layout_marginBottom="6dp">
+            <ImageView android:layout_width="40dp" android:layout_height="40dp"
+                android:padding="9dp" android:background="@drawable/logo_tile"
+                android:src="@drawable/ic_logo" android:contentDescription="SMS Forwarder logo" />
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginStart="12dp"
+                android:text="SMS Forwarder" android:textStyle="bold"
+                android:textAppearance="?attr/textAppearanceTitleLarge" />
+        </LinearLayout>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             android:text="Sends every incoming text message to your server, even when this app is closed."
-            android:textAppearance="?attr/textAppearanceBodyMedium" />
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
         <!-- Status -->
         <com.google.android.material.card.MaterialCardView android:id="@+id/statusCard"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp" app:cardCornerRadius="16dp">
+            android:layout_marginBottom="12dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:gravity="center_vertical" android:orientation="horizontal" android:padding="16dp">
                 <View android:id="@+id/statusDot" android:layout_width="14dp" android:layout_height="14dp"
@@ -36,9 +46,39 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Stats -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp" android:orientation="horizontal">
+            <com.google.android.material.card.MaterialCardView android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center" android:orientation="vertical" android:padding="16dp">
+                    <TextView android:id="@+id/statReceived" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="0" android:textStyle="bold"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="SMS Received" android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center" android:orientation="vertical" android:padding="16dp">
+                    <TextView android:id="@+id/statForwarded" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:text="0" android:textStyle="bold"
+                        android:textColor="@color/ts_success"
+                        android:textAppearance="?attr/textAppearanceHeadlineSmall" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Forwarded" android:textAppearance="?attr/textAppearanceLabelMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
         <!-- Setup -->
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp">
+            android:layout_height="wrap_content" android:layout_marginBottom="12dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:padding="16dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -51,7 +91,7 @@
 
         <!-- Destination -->
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp">
+            android:layout_height="wrap_content" android:layout_marginBottom="12dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:padding="16dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -88,7 +128,7 @@
 
         <!-- Filters -->
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp">
+            android:layout_height="wrap_content" android:layout_marginBottom="12dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:padding="16dp">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -128,7 +168,7 @@
 
         <!-- Activity -->
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginBottom="24dp" app:cardCornerRadius="16dp">
+            android:layout_height="wrap_content" android:layout_marginBottom="24dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:padding="16dp">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
