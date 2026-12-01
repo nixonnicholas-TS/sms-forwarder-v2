@@ -76,7 +76,7 @@ class SettingsScreen : Screen() {
         }, Ui.lp(ctx, top = 8))
         box.addView(c, Ui.lp(ctx, bottom = 16))
         val ver = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (e: Exception) { "" }
-        box.addView(Ui.muted(ctx, "SMS Forwarder $ver", 11f))
+        box.addView(Ui.muted(ctx, "SmsForwarderNex $ver", 11f))
     }
 
     private fun toggle(into: LinearLayout, title: String, sub: String, on: Boolean, change: (Boolean) -> Unit) {
