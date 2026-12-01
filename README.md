@@ -49,3 +49,9 @@ A full rebuild of the app around destinations, rules and a message log:
 - **Settings:** theme, failure notifications, permissions, SMTP account, retention, formatting, clear logs.
 - Secrets (tokens, SMTP password) are stored encrypted with Android Keystore. v2 settings migrate automatically.
 - Release files are named `SmsForwarderNex-<version>.apk`.
+
+## v3.3
+
+- **Email provider presets** (Settings > Email account): pick Gmail, Outlook / Office 365, Yahoo, Zoho or Other and the server and port are filled in. Each preset has short help and a link to create an app password.
+- **Clearer email setup**: the email destination form now has a "Set up email account" button that opens Settings.
+- **Choose from contacts** on the phone-number destination, using Android's built-in contact chooser (no contacts permission needed).

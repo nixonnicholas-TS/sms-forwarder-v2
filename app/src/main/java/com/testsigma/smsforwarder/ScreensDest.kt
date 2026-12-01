@@ -1,6 +1,9 @@
 package com.testsigma.smsforwarder
 
+import android.content.Intent
 import android.os.Bundle
+import android.provider.ContactsContract
+import androidx.activity.result.contract.ActivityResultContracts
 import android.text.InputType
 import android.view.View
 import android.widget.ArrayAdapter
@@ -54,7 +57,30 @@ class DestinationFormScreen : Screen() {
     private lateinit var headers: Ui.Field
     private lateinit var payload: Ui.Field
 
-    private val codes = listOf("+91", "+1", "+44", "+61", "+65", "+971")
+    private val codes = listOf("+91", "+1", "+44", "+61", "+65", "+971", "+966", "+974", "+968", "+973", "+965", "+92", "+880", "+94", "+977", "+81", "+49", "+33", "+86", "+27", "+234", "+254", "+55", "+52")
+
+    private var picked: Pair<String?, String>? = null
+    private fun applyPicked() {
+        val (cc, num) = picked ?: return
+        picked = null
+        runCatching { if (cc != null) code.setSelection(codes.indexOf(cc)); phone.edit.setText(num) }
+    }
+
+    /** The system contact chooser: it hands back only the one number the user taps, so no contacts permission is needed. */
+    private val pickContact = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val uri = r.data?.data ?: return@registerForActivityResult
+        val raw = runCatching {
+            ctx.contentResolver.query(uri, arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+        }.getOrNull() ?: return@registerForActivityResult
+        if (!isAdded || type != Type.PHONE) return@registerForActivityResult
+        val clean = raw.filter { it.isDigit() || it == '+' }
+        if (clean.startsWith("+")) {
+            val cc = codes.filter { clean.startsWith(it) }.maxByOrNull { it.length }
+            if (cc != null) picked = cc to clean.removePrefix(cc)
+            else { picked = null to clean.drop(1); snack("Pick this number's country code from the list.") }
+        } else picked = null to clean.trimStart('0')
+        if (isResumed) applyPicked()
+    }
 
     override fun build(box: LinearLayout) {
         existing = if (id != 0L) Db.get(ctx).destination(id) else null
@@ -75,7 +101,10 @@ class DestinationFormScreen : Screen() {
                 email = Ui.field(ctx, "Destination Email Address *", d?.target ?: "", "Example: alerts@company.com. Separate several with commas.", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
                 prefix = Ui.field(ctx, "Email Subject Prefix (optional)", d?.extra?.optString("subjectPrefix", "[SMS Forward]") ?: "[SMS Forward]")
                 inner.addView(email.layout, Ui.lp(ctx, top = 8)); inner.addView(prefix.layout, Ui.lp(ctx, top = 8))
-                if (!Config.smtpReady(ctx)) inner.addView(Ui.text(ctx, "Email is sent through your own mail account. Set it up under Settings > Email account before testing.", 12f, false, R.color.ts_warning), Ui.lp(ctx, top = 12))
+                if (!Config.smtpReady(ctx)) {
+                    inner.addView(Ui.text(ctx, "One more step: emails are sent from your own mail account (Gmail, Outlook, Yahoo, Zoho or any other). Set it up once and every email destination uses it.", 12f, false, R.color.ts_warning), Ui.lp(ctx, top = 12))
+                    inner.addView(Ui.small(ctx, "Set up email account") { act.openTab(R.id.nav_settings) }, Ui.lp(ctx, -2, -2, top = 4))
+                }
             }
             Type.PHONE -> {
                 val row = Ui.hbox(ctx, false)
@@ -86,6 +115,8 @@ class DestinationFormScreen : Screen() {
                 phone = Ui.field(ctx, "Destination Mobile Number *", full.removePrefix(cc).trim(), null, InputType.TYPE_CLASS_PHONE)
                 row.addView(code, Ui.lp(ctx, Ui.dp(ctx, 100), Ui.dp(ctx, 56), end = 8)); row.addView(phone.layout, Ui.lp(ctx, 0, -2, 1f))
                 inner.addView(row, Ui.lp(ctx, top = 8))
+                applyPicked()
+                inner.addView(Ui.small(ctx, "Choose from contacts") { pickContact.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)) }, Ui.lp(ctx, -2, -2, top = 4))
                 inner.addView(Ui.muted(ctx, "Standard carrier SMS rates may apply when forwarding messages to another mobile number.", 11f), Ui.lp(ctx, top = 8))
             }
             else -> {

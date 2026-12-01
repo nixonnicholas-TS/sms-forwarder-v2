@@ -37,12 +37,32 @@ class SettingsScreen : Screen() {
 
         box.addView(Ui.section(ctx, "Email account"), Ui.lp(ctx, bottom = 6))
         val e = Ui.card(ctx); c = e.first; i = e.second
-        i.addView(Ui.muted(ctx, "Email destinations send through your own mail account. Gmail: smtp.gmail.com, port 465, and a Google App Password.", 12f), Ui.lp(ctx, bottom = 4))
-        val host = Ui.field(ctx, "SMTP server", Config.smtpHost(ctx), "e.g. smtp.gmail.com", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
+        i.addView(Ui.muted(ctx, "Email destinations send through your own mail account, from any provider. Pick yours and enter your address and an app password.", 12f), Ui.lp(ctx, bottom = 8))
+        i.addView(Ui.text(ctx, "Email provider", 12f, true), Ui.lp(ctx, bottom = 4))
+        val provider = android.widget.Spinner(ctx).apply { adapter = android.widget.ArrayAdapter(ctx, android.R.layout.simple_spinner_dropdown_item, SmtpPresets.names) }
+        provider.setSelection(SmtpPresets.indexFor(Config.smtpHost(ctx)))
+        i.addView(provider)
+        val helpText = Ui.muted(ctx, SmtpPresets.all[provider.selectedItemPosition].help, 12f)
+        i.addView(helpText, Ui.lp(ctx, top = 6))
+        val helpLink = Ui.small(ctx, "How do I get an app password?") { SmtpPresets.openHelp(ctx, SmtpPresets.all[provider.selectedItemPosition]) }
+        i.addView(helpLink, Ui.lp(ctx, -2, -2))
+        helpLink.visibility = if (SmtpPresets.all[provider.selectedItemPosition].appPasswordUrl == null) android.view.View.GONE else android.view.View.VISIBLE
+        val host =Ui.field(ctx, "SMTP server", Config.smtpHost(ctx), "e.g. smtp.gmail.com", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI)
         val port = Ui.field(ctx, "Port", Config.smtpPort(ctx), "465 (SSL) or 587 (STARTTLS)", android.text.InputType.TYPE_CLASS_NUMBER)
         val user = Ui.field(ctx, "Username", Config.smtpUser(ctx), "Usually your full email address", android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         val pass = Ui.field(ctx, "Password / App Password", "", if (Secrets.get(ctx, "smtp_pass").isNotEmpty()) "Stored (encrypted). Type only to replace." else "Stored encrypted on this phone", password = true)
         listOf(host, port, user, pass).forEach { i.addView(it.layout, Ui.lp(ctx, top = 8)) }
+        var firstPick = true
+        provider.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(a: android.widget.AdapterView<*>?, v: android.view.View?, pos: Int, id: Long) {
+                val p = SmtpPresets.all[pos]
+                helpText.text = p.help
+                helpLink.visibility = if (p.appPasswordUrl == null) android.view.View.GONE else android.view.View.VISIBLE
+                if (firstPick) { firstPick = false; return }
+                if (p.host.isNotEmpty()) { host.edit.setText(p.host); port.edit.setText(p.port) }
+            }
+            override fun onNothingSelected(a: android.widget.AdapterView<*>?) {}
+        }
         i.addView(Ui.button(ctx, "Save email account") {
             Config.saveSmtp(ctx, host.value, port.value, user.value)
             if (pass.edit.text.toString().isNotEmpty()) Secrets.put(ctx, "smtp_pass", pass.edit.text.toString())
