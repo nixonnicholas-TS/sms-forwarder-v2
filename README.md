@@ -32,3 +32,9 @@ Required repo secrets: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY
 ## Limits
 - Debug-signed, for internal use. `RECEIVE_SMS` is a restricted permission on Google Play.
 - Webhook must be HTTPS. Do not Force-stop the app. Android only.
+
+## Email forwarding (v2.3)
+Fill in the **Email** card to get each SMS in an inbox. It sends through your own SMTP account:
+Gmail: server `smtp.gmail.com`, port `465`, your address as username and a Google **App Password** as password.
+Port 465 uses SSL; any other port uses STARTTLS. Each message is emailed once even if the webhook has to retry.
+The SMTP password is stored on the phone only (app data, not backed up).

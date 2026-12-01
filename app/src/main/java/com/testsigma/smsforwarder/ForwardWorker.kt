@@ -23,13 +23,16 @@ class ForwardWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
         val c = applicationContext
         var transientFailure = false
 
+        val id = id.toString()
+        var delivered = false
+
         val url = Config.webhookUrl(c)
-        if (url.isNotEmpty()) {
+        if (url.isNotEmpty() && Config.firstTime(c, "wh", id)) {
             try {
                 val code = postWebhook(url, Config.authHeader(c), sender, body, time)
                 if (code in 200..299) {
                     EventLog.add(c, "Sent to webhook \u2713 (HTTP $code)")
-                    Config.bump(c, "forwarded")
+                    Config.markDone(c, "wh", id); delivered = true
                 } else {
                     EventLog.add(c, "Webhook rejected it (HTTP $code)")
                     if (code >= 500 || code == 429 || code == 408) transientFailure = true
@@ -40,18 +43,35 @@ class ForwardWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
             }
         }
 
-        // SMS forwarding is only attempted on the first run so a webhook retry never re-sends texts.
+        if (Config.emailReady(c) && Config.firstTime(c, "mail", id)) {
+            try {
+                EmailSender.send(c, sender, body, time)
+                EventLog.add(c, "Emailed ${Config.emailTo(c)} \u2713")
+                Config.markDone(c, "mail", id); delivered = true
+            } catch (e: javax.mail.AuthenticationFailedException) {
+                EventLog.add(c, "Email login failed. Check the username and app password.")
+            } catch (e: Exception) {
+                EventLog.add(c, "Could not send email, will retry: ${e.message?.take(80)}")
+                transientFailure = true
+            }
+        }
+
+        // SMS forwarding is only attempted on the first run so a retry never re-sends texts.
         if (runAttemptCount == 0) {
             val numbers = Config.forwardNumbers(c).split(",").map { it.trim() }.filter { it.isNotEmpty() }
             for (n in numbers) {
                 try {
                     sendSms(c, n, "From $sender: $body")
                     EventLog.add(c, "Texted $n \u2713")
-                    if (url.isEmpty()) Config.bump(c, "forwarded")
+                    delivered = true
                 } catch (e: Exception) {
                     EventLog.add(c, "Could not text $n: ${e.message}")
                 }
             }
+        }
+
+        if (delivered && Config.firstTime(c, "count", id)) {
+            Config.markDone(c, "count", id); Config.bump(c, "forwarded")
         }
 
         return if (transientFailure && runAttemptCount < 5) Result.retry() else Result.success()

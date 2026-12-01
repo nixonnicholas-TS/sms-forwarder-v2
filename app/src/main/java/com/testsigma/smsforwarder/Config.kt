@@ -13,6 +13,30 @@ object Config {
     fun senderFilter(c: Context) = p(c).getString("senderFilter", "") ?: ""
     fun textFilter(c: Context) = p(c).getString("textFilter", "") ?: ""
 
+    fun emailTo(c: Context) = p(c).getString("emailTo", "") ?: ""
+    fun smtpHost(c: Context) = p(c).getString("smtpHost", "") ?: ""
+    fun smtpPort(c: Context) = p(c).getString("smtpPort", "587") ?: "587"
+    fun smtpUser(c: Context) = p(c).getString("smtpUser", "") ?: ""
+    fun smtpPass(c: Context) = p(c).getString("smtpPass", "") ?: ""
+    fun emailReady(c: Context) = emailTo(c).isNotEmpty() && smtpHost(c).isNotEmpty()
+
+    fun saveEmail(c: Context, to: String, host: String, port: String, user: String, pass: String) {
+        p(c).edit().putString("emailTo", to.trim()).putString("smtpHost", host.trim())
+            .putString("smtpPort", port.trim().ifEmpty { "587" }).putString("smtpUser", user.trim())
+            .putString("smtpPass", pass).apply()
+    }
+
+    /** True the first time (name, id) is seen; used so WorkManager retries never repeat a finished channel. */
+    fun firstTime(c: Context, name: String, id: String): Boolean {
+        val sp = c.getSharedPreferences("done", Context.MODE_PRIVATE)
+        return id !in (sp.getString(name, "") ?: "").split(",")
+    }
+    fun markDone(c: Context, name: String, id: String) {
+        val sp = c.getSharedPreferences("done", Context.MODE_PRIVATE)
+        val list = (sp.getString(name, "") ?: "").split(",").filter { it.isNotEmpty() } + id
+        sp.edit().putString(name, list.takeLast(50).joinToString(",")).apply()
+    }
+
     fun count(c: Context, key: String) = p(c).getInt(key, 0)
     fun bump(c: Context, key: String) { p(c).edit().putInt(key, count(c, key) + 1).apply() }
 

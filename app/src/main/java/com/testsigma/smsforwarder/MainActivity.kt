@@ -34,6 +34,11 @@ class MainActivity : AppCompatActivity() {
     private lateinit var senders: TextInputEditText
     private lateinit var text: TextInputEditText
     private lateinit var urlLayout: TextInputLayout
+    private lateinit var emailTo: TextInputEditText
+    private lateinit var smtpHost: TextInputEditText
+    private lateinit var smtpPort: TextInputEditText
+    private lateinit var smtpUser: TextInputEditText
+    private lateinit var smtpPass: TextInputEditText
 
     private var syncing = false
 
@@ -55,6 +60,12 @@ class MainActivity : AppCompatActivity() {
         senders = findViewById(R.id.senders)
         text = findViewById(R.id.text)
         urlLayout = findViewById(R.id.urlLayout)
+        emailTo = findViewById(R.id.emailTo); smtpHost = findViewById(R.id.smtpHost)
+        smtpPort = findViewById(R.id.smtpPort); smtpUser = findViewById(R.id.smtpUser)
+        smtpPass = findViewById(R.id.smtpPass)
+        emailTo.setText(Config.emailTo(this)); smtpHost.setText(Config.smtpHost(this))
+        smtpPort.setText(Config.smtpPort(this)); smtpUser.setText(Config.smtpUser(this))
+        smtpPass.setText(Config.smtpPass(this))
 
         url.setText(Config.webhookUrl(this))
         auth.setText(Config.authHeader(this))
@@ -93,6 +104,8 @@ class MainActivity : AppCompatActivity() {
         urlLayout.error = null
         Config.save(this, enabled.isChecked, u, auth.text.toString(), numbers.text.toString(),
             senders.text.toString(), text.text.toString())
+        Config.saveEmail(this, emailTo.text.toString(), smtpHost.text.toString(), smtpPort.text.toString(),
+            smtpUser.text.toString(), smtpPass.text.toString())
         if (showMessage) snack("Settings saved")
         refresh()
         return true
@@ -116,15 +129,23 @@ class MainActivity : AppCompatActivity() {
     private fun testWebhook() {
         if (!save(showMessage = false)) return
         val u = Config.webhookUrl(this)
-        if (u.isEmpty()) { urlLayout.error = "Enter your webhook address first"; return }
+        if (u.isEmpty() && !Config.emailReady(this)) { urlLayout.error = "Enter a webhook address or an email first"; return }
         snack("Sending test…")
         thread {
-            val msg = try {
+            val results = mutableListOf<String>()
+            if (u.isNotEmpty()) results += try {
                 val code = ForwardWorker.postWebhook(u, Config.authHeader(this), "TEST",
                     "Test message from SMS Forwarder", System.currentTimeMillis())
-                if (code in 200..299) "Test sent ✓ (HTTP $code)" else "Webhook answered with HTTP $code"
-            } catch (e: Exception) { "Could not reach the webhook: ${e.message}" }
-            EventLog.add(this, msg)
+                if (code in 200..299) "Webhook ✓ (HTTP $code)" else "Webhook answered HTTP $code"
+            } catch (e: Exception) { "Webhook failed: ${e.message}" }
+            if (Config.emailReady(this)) results += try {
+                EmailSender.send(this, "TEST", "Test message from SMS Forwarder", System.currentTimeMillis())
+                "Email ✓ sent to ${Config.emailTo(this)}"
+            } catch (e: javax.mail.AuthenticationFailedException) {
+                "Email login failed. Check username / App Password."
+            } catch (e: Exception) { "Email failed: ${e.message?.take(80)}" }
+            val msg = results.joinToString("  •  ")
+            EventLog.add(this, "Test: $msg")
             runOnUiThread { snack(msg); refresh() }
         }
     }
@@ -145,7 +166,7 @@ class MainActivity : AppCompatActivity() {
     private fun refresh() {
         val sms = smsGranted()
         val batt = batteryOk()
-        val dest = Config.webhookUrl(this).isNotEmpty() || Config.forwardNumbers(this).isNotEmpty()
+        val dest = Config.webhookUrl(this).isNotEmpty() || Config.forwardNumbers(this).isNotEmpty() || Config.emailReady(this)
         val on = Config.enabled(this)
 
         setStep(R.id.step1, 1, sms, "Allow SMS access",
@@ -153,7 +174,7 @@ class MainActivity : AppCompatActivity() {
         setStep(R.id.step2, 2, batt, "Allow background running",
             if (batt) "Granted" else "Keeps forwarding reliable when the screen is off", "Allow") { askBattery() }
         setStep(R.id.step3, 3, dest, "Choose where to send",
-            if (dest) "Destination saved" else "Enter a webhook address or a phone number below", null) {}
+            if (dest) "Destination saved" else "Enter a webhook address, an email or a phone number below", null) {}
 
         syncing = true; enabled.isChecked = on; syncing = false
 

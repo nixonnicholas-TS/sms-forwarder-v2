@@ -126,6 +126,65 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Email -->
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginBottom="12dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="16dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Email (optional)" android:textAppearance="?attr/textAppearanceTitleMedium" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Forward each SMS to an inbox using your own email account (SMTP). For Gmail use smtp.gmail.com, port 465 and an App Password."
+                    android:textAppearance="?attr/textAppearanceBodySmall" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:hint="Send to"
+                    app:helperText="Email addresses, separated by commas">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/emailTo"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:maxLines="1" android:inputType="textEmailAddress" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:hint="SMTP server"
+                    app:helperText="e.g. smtp.gmail.com">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/smtpHost"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:maxLines="1" android:inputType="textUri" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:hint="Port"
+                    app:helperText="465 (SSL) or 587 (STARTTLS)">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/smtpPort"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:maxLines="1" android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:hint="Username"
+                    app:helperText="Usually your full email address">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/smtpUser"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:maxLines="1" android:inputType="textEmailAddress" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:hint="Password / App Password"
+                    app:helperText="Stored only on this phone">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/smtpPass"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:maxLines="1" android:inputType="textPassword" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- Filters -->
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginBottom="12dp">
@@ -164,7 +223,7 @@
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginTop="8dp" android:layout_marginBottom="16dp"
-            android:text="Send a test to my webhook" />
+            android:text="Send a test message" />
 
         <!-- Activity -->
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent"
