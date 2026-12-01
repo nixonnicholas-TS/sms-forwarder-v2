@@ -48,7 +48,7 @@ A full rebuild of the app around destinations, rules and a message log:
 - **Logs:** Successful / Failed / Pending filters, message details, plain-language errors and a Retry button.
 - **Settings:** theme, failure notifications, permissions, SMTP account, retention, formatting, clear logs.
 - Secrets (tokens, SMTP password) are stored encrypted with Android Keystore. v2 settings migrate automatically.
-- Release files are named `SmsForwarderNex-<version>.apk`.
+- Release files are named `SMSBridgeNex-<version>.apk` (the app was called SmsForwarderNex before v3.5).
 
 ## v3.3
 
@@ -61,3 +61,8 @@ A full rebuild of the app around destinations, rules and a message log:
 - Email account fields are excluded from Android/Google autofill, which could overwrite the saved username with an old saved login.
 - Unsaved text in any form is kept when you leave the app and come back.
 - Saving the email account checks the username is a full email address (for Gmail/Outlook/Yahoo/Zoho), requires a password, and removes stray spaces from app passwords.
+
+## v3.5
+
+- Renamed to **SMSBridge Nex** (launcher name, in-app title, email sender name). Release files are `SMSBridgeNex-<version>.apk`. The package name is unchanged, so it installs over earlier versions and keeps your settings.
+- New logo used as the launcher icon and in the app header.

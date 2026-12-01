@@ -5,10 +5,13 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 
-private fun Screen.logoTile(size: Int = 40): View = LinearLayout(ctx).apply {
-    gravity = Gravity.CENTER
-    background = Ui.shape(ctx, Ui.col(ctx, R.color.ts_primary), 12)
-    addView(Ui.icon(ctx, R.drawable.ic_logo, size * 55 / 100, R.color.ts_on_primary))
+private fun Screen.logoTile(size: Int = 40): View = android.widget.ImageView(ctx).apply {
+    setImageResource(R.drawable.ic_launcher_art)
+    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+    outlineProvider = object : android.view.ViewOutlineProvider() {
+        override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, Ui.dp(ctx, 10).toFloat()) }
+    }
+    clipToOutline = true
     layoutParams = LinearLayout.LayoutParams(Ui.dp(ctx, size), Ui.dp(ctx, size))
 }
 
@@ -17,7 +20,7 @@ class SetupScreen : Screen() {
     override val observe = false
     override fun build(box: LinearLayout) {
         val sms = Perms.sms(ctx); val bg = Perms.battery(ctx)
-        val row = Ui.hbox(ctx); row.addView(logoTile()); row.addView(Ui.text(ctx, "SmsForwarderNex", 18f, true), Ui.lp(ctx, start = 12))
+        val row = Ui.hbox(ctx); row.addView(logoTile()); row.addView(Ui.text(ctx, "SMSBridge Nex", 18f, true), Ui.lp(ctx, start = 12))
         box.addView(row, Ui.lp(ctx, bottom = 24))
         box.addView(Ui.text(ctx, "Let's get you set up", 24f, true))
         box.addView(Ui.muted(ctx, "Complete these quick steps to start forwarding your messages.", 14f), Ui.lp(ctx, top = 4, bottom = 20))
@@ -71,7 +74,7 @@ class DashboardScreen : Screen() {
 
         val gear = Ui.icon(ctx, R.drawable.ic_settings, 22, R.color.ts_text).apply { setOnClickListener { act.openTab(R.id.nav_settings) } }
         val head = Ui.hbox(ctx); head.addView(logoTile())
-        head.addView(Ui.text(ctx, "SmsForwarderNex", 20f, true), Ui.lp(ctx, 0, -2, 1f, start = 12)); head.addView(gear)
+        head.addView(Ui.text(ctx, "SMSBridge Nex", 20f, true), Ui.lp(ctx, 0, -2, 1f, start = 12)); head.addView(gear)
         box.addView(head, Ui.lp(ctx, bottom = 16))
 
         // Status
