@@ -21,23 +21,30 @@ class SetupScreen : Screen() {
         box.addView(row, Ui.lp(ctx, bottom = 24))
         box.addView(Ui.text(ctx, "Let's get you set up", 24f, true))
         box.addView(Ui.muted(ctx, "Complete these quick steps to start forwarding your messages.", 14f), Ui.lp(ctx, top = 4, bottom = 20))
-        step(box, 1, sms, "Allow SMS access", "Needed to receive and forward messages.", if (sms) "Allowed" else "Allow") { Perms.askSms(this) }
-        gap(); step(box, 2, bg, "Allow background running", "Keeps forwarding reliable when the screen is off.", if (bg) "Enabled" else "Enable") { Perms.askBattery(ctx) }
+        step(box, 1, sms, "Allow SMS access", "Needed to receive and forward messages.") { on ->
+            if (on) Perms.askSms(this) else confirmOff("Turn off SMS access?", "The app will stop receiving SMS until you allow it again.") { Perms.revokeSms(ctx) } }
+        gap(); step(box, 2, bg, "Allow background running", "Keeps forwarding reliable when the screen is off.") { on ->
+            if (on) Perms.askBattery(ctx) else confirmOff("Turn off background running?", "Android will open its battery settings where you can restrict this app.") { Perms.batterySettings(ctx) } }
         val done = (if (sms) 1 else 0) + (if (bg) 1 else 0)
         gap(20)
         box.addView(Ui.muted(ctx, "$done of 2 steps completed", 12f))
         box.addView(android.widget.ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 2; progress = done; progressTintList = android.content.res.ColorStateList.valueOf(Ui.col(ctx, R.color.ts_primary))
         }, Ui.lp(ctx, top = 6, bottom = 16))
-        val cont = Ui.button(ctx, "Continue") { act.finishSetup() }
-        cont.isEnabled = sms
-        box.addView(cont)
-        if (!sms) box.addView(Ui.muted(ctx, "SMS access is required to continue.", 12f), Ui.lp(ctx, top = 8))
+        box.addView(Ui.button(ctx, "Continue") { act.finishSetup() })
+        box.addView(Ui.button(ctx, "Skip for now", false) { act.finishSetup() }, Ui.lp(ctx, top = 4))
+        box.addView(Ui.muted(ctx, "You can change these any time in Settings.", 12f).apply { gravity = Gravity.CENTER }, Ui.lp(ctx, top = 4))
     }
 
-    private fun step(box: LinearLayout, n: Int, done: Boolean, title: String, desc: String, action: String, onClick: () -> Unit) {
+    private fun confirmOff(title: String, msg: String, go: () -> Unit) {
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx).setTitle(title).setMessage(msg)
+            .setNegativeButton("Cancel") { _, _ -> render() }.setOnCancelListener { render() }
+            .setPositiveButton("Turn off") { _, _ -> go() }.show()
+    }
+
+    private fun step(box: LinearLayout, n: Int, done: Boolean, title: String, desc: String, onToggle: (Boolean) -> Unit) {
         val (card, inner) = Ui.card(ctx)
-        val r = Ui.hbox(ctx, false)
+        val r = Ui.hbox(ctx)
         val badge = TextView(ctx).apply {
             text = if (done) "✓" else "$n"; gravity = Gravity.CENTER; setTextColor(Ui.col(ctx, if (done) R.color.ts_on_primary else R.color.ts_primary))
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -46,9 +53,8 @@ class SetupScreen : Screen() {
         r.addView(badge, Ui.lp(ctx, Ui.dp(ctx, 36), Ui.dp(ctx, 36)))
         val col = Ui.vbox(ctx)
         col.addView(Ui.text(ctx, title, 16f, true)); col.addView(Ui.muted(ctx, desc, 13f))
-        val b = Ui.button(ctx, action, !done) { onClick() }; b.isEnabled = !done
-        col.addView(b, Ui.lp(ctx, -2, Ui.dp(ctx, 44), top = 12))
-        r.addView(col, Ui.lp(ctx, 0, -2, 1f, start = 14))
+        r.addView(col, Ui.lp(ctx, 0, -2, 1f, start = 14, end = 8))
+        r.addView(Ui.switch(ctx, done) { onToggle(it) })
         inner.addView(r); box.addView(card)
     }
 

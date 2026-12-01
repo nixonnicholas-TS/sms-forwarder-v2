@@ -19,5 +19,11 @@ object Perms {
         f.requestPermissions(p.toTypedArray(), 1)
     }
     fun askBattery(c: Context) = c.startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${c.packageName}")))
+    /** Android lets an app drop its own runtime permissions from API 33; the app restarts to apply it. */
+    fun revokeSms(c: Context) {
+        if (Build.VERSION.SDK_INT >= 33) c.revokeSelfPermissionsOnKill(listOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.SEND_SMS))
+        else appSettings(c)
+    }
+    fun batterySettings(c: Context) = c.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
     fun appSettings(c: Context) = c.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}")))
 }

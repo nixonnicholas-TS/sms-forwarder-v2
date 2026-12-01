@@ -24,9 +24,11 @@ class SettingsScreen : Screen() {
         box.addView(Ui.section(ctx, "Permissions & Background Activity"), Ui.lp(ctx, bottom = 6))
         val p = Ui.card(ctx); c = p.first; i = p.second
         val sms = Perms.sms(ctx); val bg = Perms.battery(ctx)
-        statusRow(i, "SMS Access Status", if (sms) "Allowed" else "Not allowed", sms, if (sms) "Manage" else "Allow") { if (sms) Perms.appSettings(ctx) else Perms.askSms(this) }
+        permRow(i, "SMS Access", if (sms) "Allowed. Turn off to stop receiving SMS." else "Not allowed. Turn on to receive SMS.", sms,
+            { Perms.askSms(this) }, "Turn off SMS access?", "The app will stop receiving SMS until you allow it again.") { Perms.revokeSms(ctx) }
         i.addView(Ui.divider(ctx))
-        statusRow(i, "Background Running Status", if (bg) "Enabled" else "Not enabled", bg, if (bg) "Manage" else "Enable") { Perms.askBattery(ctx) }
+        permRow(i, "Background Running", if (bg) "Enabled. Keeps forwarding reliable with the screen off." else "Not enabled. Forwarding may stop when the screen is off.", bg,
+            { Perms.askBattery(ctx) }, "Turn off background running?", "Android will open its battery settings where you can restrict this app.") { Perms.batterySettings(ctx) }
         i.addView(Ui.divider(ctx))
         i.addView(Ui.text(ctx, "Battery Optimization Guidance", 13f, true))
         i.addView(Ui.muted(ctx, "Some phones (Xiaomi, Oppo, Vivo, Samsung) also need Autostart / \"Unrestricted\" battery for this app, or Android may stop it when the screen is off.", 12f), Ui.lp(ctx, top = 2, bottom = 8))
@@ -82,6 +84,17 @@ class SettingsScreen : Screen() {
     private fun toggle(into: LinearLayout, title: String, sub: String, on: Boolean, change: (Boolean) -> Unit) {
         val r = Ui.hbox(ctx); val t = Ui.vbox(ctx); t.addView(Ui.text(ctx, title, 14f, true)); t.addView(Ui.muted(ctx, sub, 12f))
         r.addView(t, Ui.lp(ctx, 0, -2, 1f)); r.addView(Ui.switch(ctx, on, change)); into.addView(r)
+    }
+
+    private fun permRow(into: LinearLayout, title: String, sub: String, on: Boolean, enable: () -> Unit, offTitle: String, offMsg: String, disable: () -> Unit) {
+        val r = Ui.hbox(ctx); val t = Ui.vbox(ctx); t.addView(Ui.text(ctx, title, 14f, true)); t.addView(Ui.muted(ctx, sub, 12f))
+        r.addView(t, Ui.lp(ctx, 0, -2, 1f, end = 8))
+        r.addView(Ui.switch(ctx, on) { v ->
+            if (v) enable() else MaterialAlertDialogBuilder(ctx).setTitle(offTitle).setMessage(offMsg)
+                .setNegativeButton("Cancel") { _, _ -> render() }.setOnCancelListener { render() }
+                .setPositiveButton("Turn off") { _, _ -> disable() }.show()
+        })
+        into.addView(r)
     }
 
     private fun statusRow(into: LinearLayout, title: String, status: String, ok: Boolean, action: String, onClick: () -> Unit) {
