@@ -54,7 +54,7 @@ object Senders {
         try {
             val prefix = d.extra.optString("subjectPrefix", "[SMS Forward]").trim()
             val msg = MimeMessage(session).apply {
-                setFrom(InternetAddress(if (user.contains("@")) user else d.target, "Sigma SMSRelay"))
+                setFrom(InternetAddress(if (user.contains("@")) user else d.target, "Sigma SMSRouter"))
                 setRecipients(Message.RecipientType.TO, InternetAddress.parse(d.target))
                 subject = listOf(prefix, if (Config.includeSender(c)) "From $sender" else "New SMS").filter { it.isNotEmpty() }.joinToString(" ")
                 setText(text(c, sender, body, time), "UTF-8")

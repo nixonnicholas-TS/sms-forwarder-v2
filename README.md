@@ -1,4 +1,4 @@
-# Sigma SMSRelay
+# Sigma SMSRouter
 
 Author: Nixon Nicholas (see [NOTICE](NOTICE)).
 
@@ -89,3 +89,7 @@ A full rebuild of the app around destinations, rules and a message log:
 - **Always-on option** (Settings → Reliability): a quiet foreground notification keeps the app running, and it restarts after a reboot or update.
 - **Reliability check** in Settings: SMS access, battery unrestricted and notifications, with buttons to fix each.
 - Message Details now shows whether each SMS arrived with the screen on or off, locked, or in Doze.
+
+## Rename to Sigma SMSRouter
+- The app is now **Sigma SMSRouter** (launcher name, in-app title, About popup, email sender name). Release files are `SigmaSMSRouter-<version>.apk`. The package name is unchanged, so it installs over earlier versions and keeps your settings.
+- Name checks still pending: Indian trademark registry (classes 9 and 42), Play Store and App Store, domains, Testsigma brand and legal review.

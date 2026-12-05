@@ -23,7 +23,7 @@ class KeepAliveService : Service() {
         nm.createNotificationChannel(NotificationChannel("always_on", "Always-on", NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) })
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n: Notification = NotificationCompat.Builder(this, "always_on").setSmallIcon(R.drawable.ic_logo)
-            .setContentTitle("Sigma SMSRelay is ready").setContentText("Forwarding is active.")
+            .setContentTitle("Sigma SMSRouter is ready").setContentText("Forwarding is active.")
             .setOngoing(true).setSilent(true).setPriority(NotificationCompat.PRIORITY_MIN).setContentIntent(open).build()
         try {
             if (Build.VERSION.SDK_INT >= 34) startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(2, n)

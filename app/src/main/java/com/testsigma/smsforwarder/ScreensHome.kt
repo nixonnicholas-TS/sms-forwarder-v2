@@ -20,7 +20,7 @@ class SetupScreen : Screen() {
     override val observe = false
     override fun build(box: LinearLayout) {
         val sms = Perms.sms(ctx); val bg = Perms.battery(ctx)
-        val row = Ui.hbox(ctx); row.addView(logoTile()); row.addView(Ui.text(ctx, "Sigma SMSRelay", 18f, true), Ui.lp(ctx, start = 12))
+        val row = Ui.hbox(ctx); row.addView(logoTile()); row.addView(Ui.text(ctx, "Sigma SMSRouter", 18f, true), Ui.lp(ctx, start = 12))
         box.addView(row, Ui.lp(ctx, bottom = 24))
         box.addView(Ui.text(ctx, "Let's get you set up", 24f, true))
         box.addView(Ui.muted(ctx, "Complete these quick steps to start forwarding your messages.", 14f), Ui.lp(ctx, top = 4, bottom = 20))
@@ -74,7 +74,7 @@ class DashboardScreen : Screen() {
 
         val gear = Ui.icon(ctx, R.drawable.ic_settings, 22, R.color.ts_text).apply { setOnClickListener { act.openTab(R.id.nav_settings) } }
         val head = Ui.hbox(ctx); head.addView(logoTile())
-        head.addView(Ui.text(ctx, "Sigma SMSRelay", 20f, true), Ui.lp(ctx, 0, -2, 1f, start = 12)); head.addView(gear)
+        head.addView(Ui.text(ctx, "Sigma SMSRouter", 20f, true), Ui.lp(ctx, 0, -2, 1f, start = 12)); head.addView(gear)
         box.addView(head, Ui.lp(ctx, bottom = 16))
 
         // Status
