@@ -19,6 +19,8 @@ object Config {
     fun setIncludeTime(c: Context, v: Boolean) = p(c).edit().putBoolean("incTime", v).apply()
     fun retentionDays(c: Context) = p(c).getInt("retention", 30)
     fun setRetentionDays(c: Context, v: Int) = p(c).edit().putInt("retention", v).apply()
+    fun alwaysOn(c: Context) = p(c).getBoolean("alwaysOn", false)
+    fun setAlwaysOn(c: Context, v: Boolean) = p(c).edit().putBoolean("alwaysOn", v).apply()
     fun theme(c: Context) = p(c).getString("theme", "system") ?: "system"
     fun setTheme(c: Context, v: String) = p(c).edit().putString("theme", v).apply()
 

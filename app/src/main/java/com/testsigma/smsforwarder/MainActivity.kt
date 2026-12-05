@@ -18,6 +18,7 @@ class MainActivity : AppCompatActivity() {
     private var syncing = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        KeepAliveService.sync(this)
         super.onCreate(savedInstanceState)
         Migration.run(this)
         setContentView(R.layout.activity_main)

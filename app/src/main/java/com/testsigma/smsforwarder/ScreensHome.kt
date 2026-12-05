@@ -90,7 +90,7 @@ class DashboardScreen : Screen() {
         sr.addView(View(ctx).apply { background = Ui.shape(ctx, Ui.col(ctx, when (level) { 2 -> R.color.ts_success; 1 -> R.color.ts_warning; else -> R.color.ts_text_secondary }), 8) }, Ui.lp(ctx, Ui.dp(ctx, 12), Ui.dp(ctx, 12), end = 12))
         val tc = Ui.vbox(ctx); tc.addView(Ui.text(ctx, title, 16f, true)); tc.addView(Ui.muted(ctx, sub))
         sr.addView(tc, Ui.lp(ctx, 0, -2, 1f))
-        sr.addView(Ui.switch(ctx, on) { Config.setEnabled(ctx, it); render() })
+        sr.addView(Ui.switch(ctx, on) { Config.setEnabled(ctx, it); KeepAliveService.sync(ctx); render() })
         si.addView(sr); box.addView(sc, Ui.lp(ctx, bottom = 12))
         if (!sms) si.addView(Ui.small(ctx, "Allow SMS access") { Perms.askSms(this) }, Ui.lp(ctx, -2, -2, top = 10))
         else if (!bg && on) si.addView(Ui.small(ctx, "Allow background running") { Perms.askBattery(ctx) }, Ui.lp(ctx, -2, -2, top = 10))

@@ -35,6 +35,24 @@ class SettingsScreen : Screen() {
         i.addView(Ui.small(ctx, "Open Android app settings") { Perms.appSettings(ctx) }, Ui.lp(ctx, -2, -2))
         box.addView(c, Ui.lp(ctx, bottom = 16))
 
+        box.addView(Ui.section(ctx, "Reliability"), Ui.lp(ctx, bottom = 6))
+        val rl = Ui.card(ctx); c = rl.first; i = rl.second
+        val okAll = sms && bg && Perms.notifications(ctx)
+        i.addView(Ui.text(ctx, if (okAll) "\u2713 Ready to forward with the screen off or locked" else "Needs attention to forward with the screen off or locked", 14f, true, if (okAll) R.color.ts_success else R.color.ts_text))
+        fun check(ok: Boolean, label: String, fix: String, action: (() -> Unit)?) {
+            val r = Ui.hbox(ctx)
+            r.addView(Ui.muted(ctx, (if (ok) "\u2713  " else "\u2717  ") + label, 12f), Ui.lp(ctx, 0, -2, 1f))
+            if (!ok && action != null) r.addView(Ui.small(ctx, fix) { action() })
+            i.addView(r, Ui.lp(ctx, top = 6))
+        }
+        check(sms, "SMS access", "Allow") { Perms.askSms(this) }
+        check(bg, "Battery set to unrestricted", "Fix") { Perms.askBattery(ctx) }
+        check(Perms.notifications(ctx), "Notifications allowed", "Fix") { Perms.notificationSettings(ctx) }
+        i.addView(Ui.divider(ctx), Ui.lp(ctx, top = 8))
+        toggle(i, "Always-on", "Keeps the app running with a quiet notification. Recommended if SMS sometimes arrive late.", Config.alwaysOn(ctx)) { Config.setAlwaysOn(ctx, it); KeepAliveService.sync(ctx) }
+        i.addView(Ui.muted(ctx, "Message Details shows whether each SMS arrived with the screen off, locked, or in Doze.", 12f), Ui.lp(ctx, top = 6))
+        box.addView(c, Ui.lp(ctx, bottom = 16))
+
         box.addView(Ui.section(ctx, "Email account"), Ui.lp(ctx, bottom = 6))
         val e = Ui.card(ctx); c = e.first; i = e.second
         i.addView(Ui.muted(ctx, "Email destinations send through your own mail account, from any provider. Pick yours and enter your address and an app password.", 12f), Ui.lp(ctx, bottom = 8))

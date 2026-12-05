@@ -83,3 +83,9 @@ A full rebuild of the app around destinations, rules and a message log:
 
 ## v3.7.2
 - Settings has a new About card. **View details** opens a popup describing the app, with the version and author.
+
+## v3.8
+- **Forwards with the screen off or locked.** A wake lock is held while a message is received and sent.
+- **Always-on option** (Settings → Reliability): a quiet foreground notification keeps the app running, and it restarts after a reboot or update.
+- **Reliability check** in Settings: SMS access, battery unrestricted and notifications, with buttons to fix each.
+- Message Details now shows whether each SMS arrived with the screen on or off, locked, or in Doze.

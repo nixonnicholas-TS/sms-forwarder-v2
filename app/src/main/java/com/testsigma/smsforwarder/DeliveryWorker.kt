@@ -13,6 +13,11 @@ import java.util.concurrent.TimeUnit
 class DeliveryWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params) {
 
     override fun doWork(): Result {
+        val wl = DeviceState.wake(applicationContext, "deliver", 5 * 60_000L)
+        try { return run() } finally { if (wl.isHeld) wl.release() }
+    }
+
+    private fun run(): Result {
         val c = applicationContext
         val db = Db.get(c)
         val id = inputData.getLong("deliveryId", -1)
@@ -24,22 +29,23 @@ class DeliveryWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
             db.updateDelivery(id, St.FAILED, del.attempts, "This destination was removed.", "Destination deleted", 0)
             return Result.success()
         }
+        val note = del.technicalLog.split(" | ").firstOrNull()?.takeIf { it.startsWith("Received while") }?.let { "$it | " } ?: ""
         val attempt = del.attempts + 1
         return try {
             val log = Senders.send(c, dest, msg.sender, msg.body, msg.receivedAt)
-            db.updateDelivery(id, St.DELIVERED, attempt, "", log, System.currentTimeMillis())
+            db.updateDelivery(id, St.DELIVERED, attempt, "", note + log, System.currentTimeMillis())
             Result.success()
         } catch (e: SendException) {
             if (e.transient && runAttemptCount < 5) {
-                db.updateDelivery(id, St.PENDING, attempt, e.friendly, "${e.technical} | attempt $attempt, retrying", 0)
+                db.updateDelivery(id, St.PENDING, attempt, e.friendly, "$note${e.technical} | attempt $attempt, retrying", 0)
                 Result.retry()
             } else {
-                db.updateDelivery(id, St.FAILED, attempt, e.friendly, "${e.technical} | attempts: $attempt", System.currentTimeMillis())
+                db.updateDelivery(id, St.FAILED, attempt, e.friendly, "$note${e.technical} | attempts: $attempt", System.currentTimeMillis())
                 notifyFailure(c, msg.sender, dest.label)
                 Result.success()
             }
         } catch (e: Exception) {
-            db.updateDelivery(id, St.FAILED, attempt, "Something unexpected went wrong.", "${e.javaClass.simpleName}: ${e.message}", System.currentTimeMillis())
+            db.updateDelivery(id, St.FAILED, attempt, "Something unexpected went wrong.", "$note${e.javaClass.simpleName}: ${e.message}", System.currentTimeMillis())
             Result.success()
         }
     }
