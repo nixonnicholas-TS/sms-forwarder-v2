@@ -15,9 +15,11 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="SMSBridge Nex"
+        android:label="Sigma SMSRelay"
         android:usesCleartextTraffic="false"
         android:theme="@style/Theme.SmsForwarder">
+
+        <meta-data android:name="app.author" android:value="Nixon Nicholas" />
 
         <activity
             android:name=".MainActivity"

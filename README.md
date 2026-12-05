@@ -1,4 +1,6 @@
-# SMS Forwarder v2
+# Sigma SMSRelay
+
+Author: Nixon Nicholas (see [NOTICE](NOTICE)).
 
 Native Android (Kotlin) rewrite of the old React Native SMS Forwarder. Forwards incoming SMS to an HTTPS webhook
 and/or to other phone numbers, **even when the app is closed or in the background**.
@@ -74,3 +76,7 @@ A full rebuild of the app around destinations, rules and a message log:
 ## v3.7
 
 - The email account card shows "Password saved" (with the password field marked optional) so a hidden saved password no longer looks lost.
+
+## v3.7.1: rename to Sigma SMSRelay
+- The app is now **Sigma SMSRelay** (launcher name, in-app title, email sender name). Release files are `SigmaSMSRelay-<version>.apk`. The package name is unchanged, so it installs over earlier versions and keeps your settings.
+- Name checks still pending: Indian trademark registry (classes 9 and 42), Play Store and App Store, domains, Testsigma brand and legal review.

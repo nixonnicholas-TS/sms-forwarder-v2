@@ -84,7 +84,7 @@ class DeliveryWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, param
 
         /** Sends a sample message right now (on the calling thread). Returns (ok, text). */
         fun test(c: Context, d: Dest): Pair<Boolean, String> = try {
-            val log = Senders.send(c, d, "TEST", "Test message from SMSBridge Nex", System.currentTimeMillis())
+            val log = Senders.send(c, d, "TEST", "Test message from Sigma SMSRelay", System.currentTimeMillis())
             true to "Test succeeded. $log"
         } catch (e: SendException) { false to e.friendly } catch (e: Exception) { false to "Test failed: ${e.message}" }
     }
