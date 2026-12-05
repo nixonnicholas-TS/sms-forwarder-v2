@@ -112,6 +112,17 @@ class SettingsScreen : Screen() {
         }, Ui.lp(ctx, top = 8))
         box.addView(c, Ui.lp(ctx, bottom = 16))
         val ver = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (e: Exception) { "" }
+        box.addView(Ui.section(ctx, "About"), Ui.lp(ctx, bottom = 6))
+        val ab = Ui.card(ctx); c = ab.first; i = ab.second
+        i.addView(Ui.text(ctx, "About Sigma SMSRelay", 14f, true)); i.addView(Ui.muted(ctx, "What this app does, version and author.", 12f))
+        i.addView(Ui.button(ctx, "View details", false) {
+            MaterialAlertDialogBuilder(ctx).setTitle("Sigma SMSRelay")
+                .setMessage("Sigma SMSRelay forwards incoming text messages in the background to your email, other phone numbers, or a webhook, based on rules you set.\n\n" +
+                    "Messages are processed on this phone. Nothing leaves it except to the destinations you add. Email is sent from your own mail account, and passwords are stored encrypted.\n\n" +
+                    "Version: $ver\nAuthor: Nixon Nicholas")
+                .setPositiveButton("Close", null).show()
+        }, Ui.lp(ctx, top = 8))
+        box.addView(c, Ui.lp(ctx, bottom = 16))
         box.addView(Ui.muted(ctx, "Sigma SMSRelay $ver", 11f))
     }
 

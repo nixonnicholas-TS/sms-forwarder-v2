@@ -80,3 +80,6 @@ A full rebuild of the app around destinations, rules and a message log:
 ## v3.7.1: rename to Sigma SMSRelay
 - The app is now **Sigma SMSRelay** (launcher name, in-app title, email sender name). Release files are `SigmaSMSRelay-<version>.apk`. The package name is unchanged, so it installs over earlier versions and keeps your settings.
 - Name checks still pending: Indian trademark registry (classes 9 and 42), Play Store and App Store, domains, Testsigma brand and legal review.
+
+## v3.7.2
+- Settings has a new About card. **View details** opens a popup describing the app, with the version and author.
